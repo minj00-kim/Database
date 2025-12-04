@@ -1,6 +1,8 @@
 # Database/settings.py
 
 from pathlib import Path
+import os
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -11,14 +13,20 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
+        # 장고 기본 앱들
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # 사람 친화적인 템플릿 필터 (intcomma 등)
+    'django.contrib.humanize',
+
+    # 네 앱들
+    'accounts.apps.AccountsConfig',  # 또는 그냥 'accounts'
     'listings',
-    'accounts.apps.AccountsConfig' #signals.py 작동 
 ]
 
 MIDDLEWARE = [
@@ -75,3 +83,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+KAKAO_REST_API_KEY = os.environ.get("f579926077102e867dc2b77b3500c3dd")
+KAKAO_JS_KEY = os.environ.get("ae2869d39c2a25211707031305384167")

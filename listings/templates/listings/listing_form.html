@@ -1,32 +1,119 @@
 {% extends 'listings/base.html' %}
-{% block title %}{{ form.instance.pk|yesno:"물품 수정,새 물품 등록" }}{% endblock %}
+{% block title %}
+    {% if form.instance.pk %}물품 수정{% else %}물품 등록{% endif %}
+{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto bg-white/80 backdrop-blur p-8 rounded-xl shadow">
+<h1 class="text-2xl font-bold text-gray-900 mb-6">
+    {% if form.instance.pk %}물품 수정{% else %}물품 등록{% endif %}
+</h1>
 
-    <h1 class="text-2xl font-bold mb-6">
-        {% if form.instance.pk %}물품 수정{% else %}새 물품 등록{% endif %}
-    </h1>
+<form method="post" enctype="multipart/form-data" class="space-y-4">
+    {% csrf_token %}
 
-    <form method="POST" enctype="multipart/form-data" class="space-y-5">
-        {% csrf_token %}
+    {# 제목 #}
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">제목</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+    </div>
 
-        {% for field in form %}
-            <div>
-                <label class="block font-semibold mb-2 text-sm">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}
-                    <p class="text-xs text-gray-400">{{ field.help_text }}</p>
-                {% endif %}
-                {% for error in field.errors %}
-                    <p class="text-xs text-red-500">{{ error }}</p>
-                {% endfor %}
-            </div>
-        {% endfor %}
+    {# 가격 #}
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">가격</label>
+        {{ form.price }}
+        {{ form.price.errors }}
+        <p class="text-xs text-gray-500 mt-1">숫자만 입력하세요 (입력 중 숫자 이외 문자는 자동 제거).</p>
+    </div>
 
-        <button class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700">
-            저장하기
+    {# 카테고리 #}
+    <div class="flex gap-4">
+        <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">카테고리</label>
+            {{ form.category }}
+            {{ form.category.errors }}
+        </div>
+    </div>
+
+    {# 거래 장소 – 텍스트만 저장 #}
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">거래 장소</label>
+        <p class="text-xs text-gray-500 mb-1">
+            "주소 검색" 버튼으로 주소를 선택하거나 직접 입력하세요. (지도, 좌표는 저장하지 않습니다)
+        </p>
+
+        <div class="flex gap-2">
+            {{ form.location }}
+            <button type="button"
+                    id="btn-search-address"
+                    class="shrink-0 px-3 py-2 text-xs bg-emerald-500 text-white rounded-md hover:bg-emerald-600">
+                주소 검색
+            </button>
+        </div>
+        {{ form.location.errors }}
+    </div>
+
+    {# 이미지들 #}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">이미지 1</label>
+            {{ form.image1 }}
+            {{ form.image1.errors }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">이미지 2</label>
+            {{ form.image2 }}
+            {{ form.image2.errors }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">이미지 3</label>
+            {{ form.image3 }}
+            {{ form.image3.errors }}
+        </div>
+    </div>
+
+    {# 설명 #}
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">상세 설명</label>
+        {{ form.description }}
+        {{ form.description.errors }}
+    </div>
+
+    <div class="mt-6 flex justify-end gap-2">
+        <a href="{% url 'listings:listing_list' %}"
+           class="px-4 py-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">
+            취소
+        </a>
+        <button type="submit"
+                class="px-4 py-2 text-sm rounded-md bg-emerald-500 text-white hover:bg-emerald-600">
+            저장
         </button>
-    </form>
-</div>
+    </div>
+</form>
+
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+    // 가격: 숫자만 입력
+    const priceInput = document.getElementById("id_price");
+    if (priceInput) {
+        priceInput.addEventListener("input", function () {
+            this.value = this.value.replace(/[^0-9]/g, "");
+        });
+    }
+
+    const btnSearch = document.getElementById("btn-search-address");
+    if (btnSearch) {
+        btnSearch.addEventListener("click", function () {
+            new daum.Postcode({
+                oncomplete: function (data) {
+                    const addr = data.address;
+                    const locationInput = document.getElementById("id_location");
+                    if (locationInput) {
+                        locationInput.value = addr;
+                    }
+                }
+            }).open();
+        });
+    }
+</script>
 {% endblock %}
