@@ -38,7 +38,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
 ]
 
-
 ROOT_URLCONF = 'Database.urls'
 
 TEMPLATES = [
