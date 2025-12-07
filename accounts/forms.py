@@ -16,26 +16,28 @@ class UserRegistrationForm(UserCreationForm):
             "placeholder": "닉네임 (선택)",
         }),
     )
+
     class Meta(UserCreationForm.Meta):
         model = User
         fields = UserCreationForm.Meta.fields + ("email",)
-    
+
     def save(self, commit=True):
         user = super().save(commit)
         nickname = self.cleaned_data.get("nickname")
         if commit:
             profile, crated = Profile.objects.get_or_create(user=user)
             if nickname:
-            # Profile은 시그널로 자동 생성되니까 가져와서 닉네임만 세팅
+                # Profile은 시그널로 자동 생성되니까 가져와서 닉네임만 세팅
                 user.profile.nickname = nickname
                 user.profile.save()
         return user
-    
+
+
 class ProfileUpdateForm(forms.ModelForm):
     phone = forms.CharField(
         label='전화번호',
         required=False,
-        widget=forms.TextInput(attrs={'placeholder': '010-1234-5678'})
+        widget=forms.TextInput(attrs={'placeholder': '010-0000-0000'})
     )
 
     birth = forms.DateField(
@@ -44,18 +46,19 @@ class ProfileUpdateForm(forms.ModelForm):
         input_formats=['%Y-%m-%d'],
         widget=forms.DateInput(attrs={'placeholder': 'YYYY-MM-DD'})
     )
+
     class Meta:
-        model = Profile 
+        model = Profile
         fields = ['nickname', 'birth', 'phone', 'location']
 
     def clean_nickname(self):
         nickname = self.cleaned_data.get('nickname')
-        user = self.instance.user 
+        user = self.instance.user
         if nickname:
             if Profile.objects.exclude(user=user).filter(nickname=nickname).exists():
                 raise ValidationError('이미 사용중인 닉네임')
             return nickname
-                                
+
 
 class PasswordChangeForm(PasswordChangeForm):
     old_password = forms.CharField(label='현재 비밀번호(필수)', widget=forms.PasswordInput)
